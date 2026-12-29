@@ -7,16 +7,13 @@ import SEO from "../components/SEO/general";
 import { Box, Flex } from "@chakra-ui/react";
 import Image from "next/image";
 import { BsInstagram, BsTwitter } from "react-icons/bs";
-import config from "../config";
 import GalleryForSocials from "../components/GalleryForSocials";
+import { getFeaturedData } from "../lib/featured-data";
 
-export async function getServerSideProps() {
-  const api_url = config.endpoints.api
-  const response = await fetch(`${api_url}/api/featured/`)
-  const { props } = await response.json()
+export async function getStaticProps() {
   return {
-    props: { dataList: props.dataList }
-  }
+    props: { dataList: getFeaturedData() },
+  };
 }
 
 function PageLink({ name, url }) {

@@ -3,6 +3,19 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { FaDownload, FaThumbsUp } from "react-icons/fa";
 
+async function parseJsonResponse(response) {
+  if (!response.ok) {
+    throw new Error(`API request failed: ${response.status}`);
+  }
+
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    throw new Error(`API returned an unexpected content type: ${contentType || 'unknown'}`);
+  }
+
+  return response.json();
+}
+
 function Links({ data }) {
   return (<Button mr={5}>{data.komoot && <Link rel="noreferrer" target={'_blank'} href={data.komoot}>Komoot</Link>}</Button>)
 }
@@ -35,6 +48,21 @@ function Like({ slug, initialLikeCount }) {
   const [isLike, setIsLike] = useState(false)
 
   useEffect(() => {
+    let isCurrent = true;
+
+    async function loadLikeCount() {
+      const response = await fetch(`/api/like?slug=${encodeURIComponent(slug)}`);
+      const data = await parseJsonResponse(response);
+      if (isCurrent && !data.error) setCount(Number(data.data) || 0);
+    }
+
+    loadLikeCount().catch((error) => console.error(error));
+    return () => {
+      isCurrent = false;
+    };
+  }, [slug]);
+
+  useEffect(() => {
     const alreadyLiked = window.localStorage.getItem(itemName);
     if (alreadyLiked !== null) setIsLike(JSON.parse(alreadyLiked));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,7 +75,7 @@ function Like({ slug, initialLikeCount }) {
   const updateLikeCount = async (isIncrement) => {
     try {
       const response = await fetch('/api/like', { method: 'POST', body: JSON.stringify({ isIncrement, slug, count }) })
-      const data = await response.json()
+      const data = await parseJsonResponse(response)
       if (!data.error) {
         setCount(data.data)
       }

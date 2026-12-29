@@ -1,13 +1,10 @@
 import Gallery from "../components/Gallery";
-import config from "../config";
+import { getFeaturedData } from "../lib/featured-data";
 
-export async function getServerSideProps() {
-  const api_url = config.endpoints.api
-  const response = await fetch(`${api_url}/api/featured/`)
-  const { props } = await response.json()
+export async function getStaticProps() {
   return {
-    props: { dataList: props.dataList }
-  }
+    props: { dataList: getFeaturedData() },
+  };
 }
 
 export default function Featured({ dataList }) {

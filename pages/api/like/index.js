@@ -1,13 +1,42 @@
 import { withSentry } from "@sentry/nextjs";
-import clientPromise from '../../../lib/mongodb'
+
+function getRequestBody(req) {
+  if (typeof req.body !== 'string') return req.body;
+
+  try {
+    return JSON.parse(req.body);
+  } catch {
+    return null;
+  }
+}
 
 async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(400).send({ error: 'bad request' });
-  const { isIncrement, slug, count } = JSON.parse(req.body);
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return res.status(405).send({ error: 'method not allowed' });
+  }
+
+  const body = req.method === 'GET' ? req.query : getRequestBody(req);
+  const { slug } = body ?? {};
+  if (typeof slug !== 'string' || !slug) {
+    return res.status(400).json({ error: 'invalid route slug' });
+  }
+
   try {
+    const { default: clientPromise } = await import('../../../lib/mongodb');
     const client = await clientPromise;
     const db = client.db(process.env.MONGODB_DBNAME);
     const likes = db.collection('likes');
+
+    if (req.method === 'GET') {
+      const result = await likes.findOne({ slug }, { projection: { count: 1 } });
+      const count = Number.isFinite(result?.count) ? result.count : 0;
+      return res.status(200).json({ data: count });
+    }
+
+    const { isIncrement, count } = body;
+    if (typeof isIncrement !== 'boolean' || !Number.isFinite(count) || count < 0) {
+      return res.status(400).json({ error: 'invalid like update' });
+    }
 
     let newCount;
     if (isIncrement === true) {
@@ -18,8 +47,6 @@ async function handler(req, res) {
       } else {
         newCount = count - 1;
       }
-    } else {
-      res.status(500).json({ error: `error updating like count for ${slug}` })
     }
     const filter = { slug };
     const options = { upsert: true };

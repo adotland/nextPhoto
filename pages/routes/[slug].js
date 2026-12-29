@@ -5,27 +5,18 @@ import SEO from "../../components/SEO/general";
 import { findParksInBounds } from "../../utils/helpers";
 import RouteDetails from "../../components/MapGpx/RouteDetails";
 import { Box, Flex, useColorModeValue } from "@chakra-ui/react";
-import clientPromise from '../../lib/mongodb'
-import config from "../../config";
+import { getRouteData, getRouteSlugs } from "../../lib/routes-data";
 
-export async function getServerSideProps({ params: { slug } }) {
-  // get data
-  const api_url = config.endpoints.api
-  const response = await fetch(`${api_url}/api/routes?slug=${slug}`);
-  const data = await response.json();
+export async function getStaticPaths() {
+  return {
+    paths: getRouteSlugs().map((slug) => ({ params: { slug } })),
+    fallback: false,
+  };
+}
 
-  // get route data
-  let initialLikeCount = 0;
-  try {
-    const client = await clientPromise;
-    const db = client.db(process.env.MONGODB_DBNAME);
-    const dbResponse = (await db.collection('likes').findOne({ slug }));
-    initialLikeCount = dbResponse?.count ?? 0;
-    if (isNaN(initialLikeCount)) initialLikeCount = 0;
-    if (!initialLikeCount) initialLikeCount = 0;
-  } catch (err) {
-    console.error(err)
-  }
+export async function getStaticProps({ params: { slug } }) {
+  const data = getRouteData(slug);
+  if (!data) return { notFound: true };
 
 
   const routeDetails = {
@@ -34,7 +25,6 @@ export async function getServerSideProps({ params: { slug } }) {
     routeName: data.name ?? '',
     parkList: data.parkList ?? [],
     slug: data.slug ?? '',
-    initialLikeCount: initialLikeCount ?? 0,
     links: data.links,
   };
 
