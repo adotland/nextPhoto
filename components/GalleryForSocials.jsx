@@ -62,7 +62,12 @@ export default function GalleryForSocials({ dataList, filterColor, filterImageTy
                       height={data.height}
                       placeholder="blur"
                       blurDataURL={`data:image/svg+xml;base64,${blurImage || toBase64(shimmer(data.width, data.height))}`}
-                      sizes={data.ext === 'jpg' ? "384" : "33vw"}
+                      sizes="
+                        (min-width: 992px) 154px,
+                        (min-width: 768px) calc(23.333vw - 21.333px),
+                        (min-width: 480px) calc(35vw - 24px),
+                        calc(70vw - 32px)
+                      "
                       quality={50}
                       className={styles.galleryImage}
                     />

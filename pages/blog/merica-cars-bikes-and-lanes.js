@@ -33,6 +33,7 @@ export default function MericaCarsBikeLanes({ }) {
                 blurDataURL={`data:image/svg+xml;base64,${toBase64(
                   shimmer(3419, 2564)
                 )}`}
+                sizes="(max-width: 432px) calc(100vw - 32px), 400px"
                 priority
               />
             </Box>

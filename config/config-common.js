@@ -1,6 +1,10 @@
 const configCommon = {
   endpoints: {
-    api: process.env.API_URL,
+    api: process.env.API_URL || (
+      process.env.NODE_ENV === "development"
+        ? "http://localhost:3000"
+        : undefined
+    ),
   },
   meta: {
     title: "BikeToThePark",

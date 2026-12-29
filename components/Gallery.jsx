@@ -73,7 +73,13 @@ export default function Gallery({ dataList, filterColor, filterImageType, isFeat
                       height={data.height}
                       placeholder="blur"
                       blurDataURL={`data:image/svg+xml;base64,${blurImage || toBase64(shimmer(data.width, data.height))}`}
-                      sizes={data.ext === 'jpg' ? "384" : "33vw"}
+                      sizes="
+                        (min-width: 1500px) 355px,
+                        (min-width: 992px) calc(25vw - 20px),
+                        (min-width: 768px) calc(33.333vw - 21.333px),
+                        (min-width: 480px) calc(50vw - 24px),
+                        calc(100vw - 32px)
+                      "
                       quality={50}
                       className={styles.galleryImage}
                     />

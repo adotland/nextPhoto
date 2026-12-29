@@ -120,6 +120,11 @@ export default function ParkSlug({ currentData, related }) {
                 blurDataURL={`data:image/svg+xml;base64,${toBase64(
                   shimmer(currentData.width, currentData.height)
                 )}`}
+                sizes={
+                  currentData.width > currentData.height
+                    ? "(min-width: 1500px) 860px, (min-width: 992px) calc(60vw - 40px), 100vw"
+                    : "(min-width: 1500px) 574px, (min-width: 992px) calc(40vw - 27px), 100vw"
+                }
                 priority
               />
             </Box>

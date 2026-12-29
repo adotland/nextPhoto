@@ -1,11 +1,20 @@
 const { withSentryConfig } = require('@sentry/nextjs');
 
+const imageHostDomain =
+  process.env.IMG_HOST_DOMAIN ||
+  process.env.NEXT_PUBLIC_IMG_HOST_DOMAIN ||
+  'theparkandthebike.s3.us-west-2.amazonaws.com';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: [process.env.IMG_HOST_DOMAIN],
+    domains: [imageHostDomain],
     minimumCacheTTL: 2630000 // 1mo
+  },
+  env: {
+    NEXT_PUBLIC_IMG_HOST_DOMAIN:
+      process.env.NEXT_PUBLIC_IMG_HOST_DOMAIN || imageHostDomain,
   },
 };
 
